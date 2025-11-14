@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Data Saham BBRI - Bank BRI Tbk</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📊 Visualisasi Data Saham BBRI</h1>
+            <p>PT Bank Rakyat Indonesia (Persero) Tbk - Analisis Pergerakan Harga Saham</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <h2>🎛️ Filter Data</h2>
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="startDate">Tanggal Mulai:</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="filter-group">
+                    <label for="endDate">Tanggal Akhir:</label>
+                    <input type="date" id="endDate">
+                </div>
+                <div class="filter-group">
+                    <label for="dataType">Tipe Data:</label>
+                    <select id="dataType">
+                        <option value="all">Semua Data</option>
+                        <option value="close">Harga Penutupan</option>
+                        <option value="volume">Volume Saja</option>
+                    </select>
+                </div>
+                <button id="applyFilter" class="btn-primary">Terapkan Filter</button>
+                <button id="resetFilter" class="btn-secondary">Reset</button>
+            </div>
+        </section>
+
+        <!-- Statistics Summary -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <h3>💰 Harga Tertinggi</h3>
+                <p id="maxPrice">-</p>
+                <span class="stat-label">Highest Price</span>
+            </div>
+            <div class="stat-card">
+                <h3>📉 Harga Terendah</h3>
+                <p id="minPrice">-</p>
+                <span class="stat-label">Lowest Price</span>
+            </div>
+            <div class="stat-card">
+                <h3>📊 Rata-rata Harga</h3>
+                <p id="avgPrice">-</p>
+                <span class="stat-label">Average Price</span>
+            </div>
+            <div class="stat-card">
+                <h3>📈 Total Volume</h3>
+                <p id="totalVolume">-</p>
+                <span class="stat-label">Trading Volume</span>
+            </div>
+        </section>
+
+        <!-- Chart 1: Line Chart - Price Trends -->
+        <section class="chart-section">
+            <div class="chart-header">
+                <h2>📈 Grafik 1: Tren Pergerakan Harga Saham BBRI</h2>
+                <div class="chart-controls">
+                    <label><input type="checkbox" id="showOpen" checked> Open</label>
+                    <label><input type="checkbox" id="showHigh" checked> High</label>
+                    <label><input type="checkbox" id="showLow" checked> Low</label>
+                    <label><input type="checkbox" id="showClose" checked> Close</label>
+                </div>
+            </div>
+            <div class="chart-description">
+                <p><strong>💡 Insight:</strong> Grafik line chart ini menampilkan pergerakan harga saham Bank BRI (BBRI) dari waktu ke waktu. Anda dapat melihat tren kenaikan/penurunan harga, volatilitas pasar, serta pola pergerakan harga pembukaan (Open), tertinggi (High), terendah (Low), dan penutupan (Close). <strong>Hover pada grafik untuk melihat detail harga pada tanggal tertentu.</strong></p>
+            </div>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Chart 2: Bar Chart - Volume -->
+        <section class="chart-section">
+            <div class="chart-header">
+                <h2>📊 Grafik 2: Volume Perdagangan Saham BBRI</h2>
+            </div>
+            <div class="chart-description">
+                <p><strong>💡 Insight:</strong> Volume perdagangan menunjukkan jumlah lot saham BBRI yang diperjualbelikan dalam suatu periode. Volume tinggi mengindikasikan aktivitas trading yang tinggi dan dapat mengkonfirmasi tren pergerakan harga. <strong>Bar berwarna hijau menunjukkan harga naik (bullish)</strong>, sedangkan <strong>bar merah menunjukkan harga turun (bearish)</strong>.</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="volumeChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Chart 3: Scatter Plot - Price vs Volume -->
+        <section class="chart-section">
+            <div class="chart-header">
+                <h2>🔵 Grafik 3: Korelasi Harga Penutupan vs Volume Trading</h2>
+            </div>
+            <div class="chart-description">
+                <p><strong>💡 Insight:</strong> Bubble chart ini menampilkan hubungan antara harga penutupan saham BBRI dengan volume perdagangan. Setiap titik merepresentasikan satu hari trading, dimana <strong>ukuran bubble menunjukkan tingkat volatilitas</strong> (selisih harga tertinggi dan terendah). Analisis ini membantu mengidentifikasi pola apakah ada korelasi antara harga saham dengan aktivitas perdagangan.</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Chart 4: Candlestick Simulation with Bar Chart -->
+        <section class="chart-section">
+            <div class="chart-header">
+                <h2>🕯️ Grafik 4: Analisis OHLC (Open-High-Low-Close)</h2>
+            </div>
+            <div class="chart-description">
+                <p><strong>💡 Insight:</strong> Grafik OHLC menampilkan rentang harga saham BBRI dalam satu periode lengkap dengan harga pembukaan, tertinggi, terendah, dan penutupan. <strong>Bar hijau = bullish</strong> (harga close > open), <strong>bar merah = bearish</strong> (harga close < open). Grafik ini sangat berguna untuk analisis teknikal dan mengidentifikasi momentum pergerakan saham.</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="ohlcChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Additional Info -->
+        <section class="info-section">
+            <h2>ℹ️ Tentang Visualisasi Data Saham BBRI</h2>
+            <div class="info-content">
+                <p><strong>Dataset:</strong> Data historis harga saham PT Bank Rakyat Indonesia (Persero) Tbk (BBRI) yang mencakup harga pembukaan (Open), harga tertinggi (High), harga terendah (Low), harga penutupan (Close), volume perdagangan, dan adjusted close.</p>
+                
+                <p><strong>Tujuan Visualisasi:</strong> Website ini dibuat untuk memenuhi tugas Mata Kuliah Visualisasi Data dengan menampilkan analisis interaktif terhadap pergerakan harga saham BBRI. Visualisasi ini membantu dalam memahami pola pergerakan harga, volume trading, dan korelasi antar variabel.</p>
+                
+                <p><strong>Cara Menggunakan:</strong></p>
+                <ul>
+                    <li>🎯 <strong>Filter Data:</strong> Pilih rentang tanggal yang ingin dianalisis menggunakan date picker di bagian atas</li>
+                    <li>🖱️ <strong>Hover Interaktif:</strong> Arahkan kursor ke grafik untuk melihat detail data pada titik tertentu</li>
+                    <li>☑️ <strong>Toggle Data:</strong> Gunakan checkbox untuk menampilkan/menyembunyikan jenis data tertentu pada grafik line</li>
+                    <li>🔄 <strong>Reset:</strong> Klik tombol Reset untuk mengembalikan ke tampilan data lengkap</li>
+                    <li>📱 <strong>Responsive:</strong> Website dapat diakses optimal di desktop maupun mobile</li>
+                </ul>
+                
+                <p><strong>Teknologi yang Digunakan:</strong> HTML5, CSS3, JavaScript, Chart.js untuk visualisasi, PapaParse untuk parsing CSV data.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Tugas Visualisasi Data - Analisis Saham BBRI (Bank BRI)</p>
+            <p>Data Source: Historical Stock Price Data</p>
+        </div>
+    </footer>
+
+    <script src="js/dataLoader.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
